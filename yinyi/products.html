@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商品列表 - 萌宠衣橱</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">🐾 萌宠衣橱</div>
+            <nav>
+                <a href="index.html">首页</a>
+                <a href="products.html" class="active">商品列表</a>
+                <a href="cart.html">购物车</a>
+                <a href="orders.html">我的订单</a>
+                <a href="about.html">关于我们</a>
+            </nav>
+            <div class="user-info">
+                <span id="userDisplay" style="display:none;">欢迎，<span id="username"></span></span>
+                <a href="login.html" id="loginBtn">登录</a>
+                <a href="register.html" id="registerBtn">注册</a>
+                <a href="profile.html" id="profileBtn" style="display:none;">个人中心</a>
+                <button id="logoutBtn" style="display:none;">退出</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <div class="container">
+                <h1>🛍️ 全部商品</h1>
+                <p>为您的爱宠挑选最合适的衣服</p>
+            </div>
+        </section>
+
+        <section class="products-section">
+            <div class="container">
+                <div class="filter-bar">
+                    <select id="categoryFilter">
+                        <option value="all">全部分类</option>
+                        <option value="winter">冬季服装</option>
+                        <option value="summer">夏季服装</option>
+                        <option value="raincoat">雨衣</option>
+                        <option value="costume">造型服装</option>
+                    </select>
+                    <select id="sortFilter">
+                        <option value="default">默认排序</option>
+                        <option value="price-low">价格从低到高</option>
+                        <option value="price-high">价格从高到低</option>
+                    </select>
+                </div>
+
+                <div class="product-grid" id="productList">
+                    <!-- 商品将通过JS动态加载 -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 萌宠衣橱 | 让每只宠物都穿得舒适时尚 🐾</p>
+        </div>
+    </footer>
+
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/products.js"></script>
+</body>
+</html>

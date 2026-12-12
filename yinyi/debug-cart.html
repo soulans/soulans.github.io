@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>购物车调试页面</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            padding: 2rem;
+            background: #f5f5f5;
+        }
+        .debug-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #FF6B9D;
+        }
+        .section {
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        .btn {
+            padding: 0.8rem 1.5rem;
+            margin: 0.5rem;
+            background: #FF6B9D;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .btn:hover {
+            background: #ff5588;
+        }
+        .result {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+        .error {
+            border-left-color: #dc3545;
+            color: #dc3545;
+        }
+        .warning {
+            border-left-color: #ffc107;
+            color: #856404;
+        }
+        .info {
+            border-left-color: #17a2b8;
+            color: #0c5460;
+        }
+    </style>
+</head>
+<body>
+    <div class="debug-container">
+        <h1>🔍 购物车调试工具</h1>
+        <p>这个页面可以帮助你诊断购物车功能的问题</p>
+
+        <div class="section">
+            <h2>步骤1：检查Cart对象</h2>
+            <button class="btn" onclick="checkCart()">检查Cart对象</button>
+            <div id="result1"></div>
+        </div>
+
+        <div class="section">
+            <h2>步骤2：添加测试商品</h2>
+            <button class="btn" onclick="addTestItem()">添加测试商品</button>
+            <div id="result2"></div>
+        </div>
+
+        <div class="section">
+            <h2>步骤3：查看localStorage数据</h2>
+            <button class="btn" onclick="checkLocalStorage()">查看localStorage</button>
+            <div id="result3"></div>
+        </div>
+
+        <div class="section">
+            <h2>步骤4：读取购物车数据</h2>
+            <button class="btn" onclick="readCart()">读取购物车</button>
+            <div id="result4"></div>
+        </div>
+
+        <div class="section">
+            <h2>步骤5：清空购物车</h2>
+            <button class="btn" onclick="clearCart()">清空购物车</button>
+            <div id="result5"></div>
+        </div>
+
+        <div class="section">
+            <h2>步骤6：前往购物车页面</h2>
+            <button class="btn" onclick="goToCart()">打开购物车页面</button>
+            <p style="margin-top: 1rem; color: #666;">
+                在新标签页中打开购物车页面，查看是否能正常显示商品
+            </p>
+        </div>
+
+        <div class="section" style="background: #fff3cd;">
+            <h3>💡 诊断提示</h3>
+            <ul>
+                <li>如果步骤1失败，说明main.js未加载</li>
+                <li>如果步骤2成功但步骤4显示空数组，说明数据未保存</li>
+                <li>如果步骤4有数据但购物车页面不显示，说明cart.html有问题</li>
+                <li>按F12打开开发者工具查看详细错误信息</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        function showResult(elementId, message, type = 'result') {
+            const element = document.getElementById(elementId);
+            element.className = `result ${type}`;
+            element.textContent = message;
+        }
+
+        function checkCart() {
+            try {
+                if (typeof Cart === 'undefined') {
+                    showResult('result1', '❌ 错误：Cart对象未定义！\nmain.js可能未正确加载。', 'error');
+                    return;
+                }
+                
+                const methods = Object.keys(Cart);
+                showResult('result1', 
+                    `✅ Cart对象已定义\n\n可用方法：\n${methods.join('\n')}`, 
+                    'result'
+                );
+            } catch (error) {
+                showResult('result1', `❌ 错误：${error.message}`, 'error');
+            }
+        }
+
+        function addTestItem() {
+            try {
+                if (typeof Cart === 'undefined') {
+                    showResult('result2', '❌ Cart对象未定义，无法添加商品', 'error');
+                    return;
+                }
+
+                const testItem = {
+                    name: '测试商品 - 温暖冬季外套',
+                    price: 89.00,
+                    quantity: 1
+                };
+
+                Cart.addItem(testItem);
+                
+                showResult('result2', 
+                    `✅ 成功添加测试商品\n\n商品信息：\n${JSON.stringify(testItem, null, 2)}`, 
+                    'result'
+                );
+            } catch (error) {
+                showResult('result2', `❌ 错误：${error.message}`, 'error');
+            }
+        }
+
+        function checkLocalStorage() {
+            try {
+                const cartData = localStorage.getItem('cart');
+                
+                if (!cartData) {
+                    showResult('result3', 
+                        '⚠️ localStorage中没有cart数据\n\n可能原因：\n1. 还没有添加任何商品\n2. 数据保存失败\n3. localStorage被禁用', 
+                        'warning'
+                    );
+                    return;
+                }
+
+                const parsed = JSON.parse(cartData);
+                showResult('result3', 
+                    `✅ localStorage中有cart数据\n\n原始数据：\n${cartData}\n\n解析后：\n${JSON.stringify(parsed, null, 2)}`, 
+                    'result'
+                );
+            } catch (error) {
+                showResult('result3', `❌ 错误：${error.message}`, 'error');
+            }
+        }
+
+        function readCart() {
+            try {
+                if (typeof Cart === 'undefined') {
+                    showResult('result4', '❌ Cart对象未定义', 'error');
+                    return;
+                }
+
+                const items = Cart.getItems();
+                
+                if (items.length === 0) {
+                    showResult('result4', 
+                        '📭 购物车是空的\n\n请先添加商品（使用步骤2）', 
+                        'info'
+                    );
+                    return;
+                }
+
+                const total = Cart.getTotal();
+                let message = `✅ 购物车中有 ${items.length} 种商品\n\n`;
+                
+                items.forEach((item, index) => {
+                    message += `${index + 1}. ${item.name}\n`;
+                    message += `   价格：¥${item.price.toFixed(2)}\n`;
+                    message += `   数量：${item.quantity}\n`;
+                    message += `   小计：¥${(item.price * item.quantity).toFixed(2)}\n\n`;
+                });
+                
+                message += `总计：¥${total.toFixed(2)}`;
+                
+                showResult('result4', message, 'result');
+            } catch (error) {
+                showResult('result4', `❌ 错误：${error.message}`, 'error');
+            }
+        }
+
+        function clearCart() {
+            try {
+                if (typeof Cart === 'undefined') {
+                    showResult('result5', '❌ Cart对象未定义', 'error');
+                    return;
+                }
+
+                if (confirm('确定要清空购物车吗？')) {
+                    Cart.clear();
+                    showResult('result5', '✅ 购物车已清空', 'result');
+                    
+                    // 同时清空其他结果显示
+                    document.getElementById('result3').textContent = '';
+                    document.getElementById('result4').textContent = '';
+                }
+            } catch (error) {
+                showResult('result5', `❌ 错误：${error.message}`, 'error');
+            }
+        }
+
+        function goToCart() {
+            window.open('cart.html', '_blank');
+        }
+
+        // 页面加载时自动检查
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('=== 购物车调试信息 ===');
+            console.log('Cart对象:', typeof Cart !== 'undefined' ? Cart : '未定义');
+            console.log('localStorage.cart:', localStorage.getItem('cart'));
+            
+            if (typeof Cart === 'undefined') {
+                alert('⚠️ 警告：Cart对象未定义！\n请检查main.js是否正确加载。');
+            }
+        });
+    </script>
+</body>
+</html>

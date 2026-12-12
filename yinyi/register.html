@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - 萌宠衣橱</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">🐾 萌宠衣橱</div>
+            <nav>
+                <a href="index.html">首页</a>
+                <a href="products.html">商品列表</a>
+                <a href="cart.html">购物车</a>
+                <a href="orders.html">我的订单</a>
+                <a href="about.html">关于我们</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="auth-page">
+        <div class="auth-container">
+            <div class="auth-box">
+                <h2>🐾 加入我们</h2>
+                <p class="subtitle">创建您的萌宠衣橱账户</p>
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="username">用户名</label>
+                        <input type="text" id="username" name="username" required placeholder="请输入用户名（3-20个字符）">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">邮箱</label>
+                        <input type="email" id="email" name="email" required placeholder="请输入邮箱地址">
+                    </div>
+                    <div class="form-group">
+                        <label for="password">密码</label>
+                        <input type="password" id="password" name="password" required placeholder="请输入密码（至少6位）">
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">确认密码</label>
+                        <input type="password" id="confirmPassword" name="confirmPassword" required placeholder="请再次输入密码">
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" name="agree" required> 我同意服务条款和隐私政策
+                        </label>
+                    </div>
+                    <button type="submit" class="btn-primary btn-full">注册</button>
+                    <p class="form-footer">
+                        已有账户？<a href="login.html">立即登录</a>
+                    </p>
+                </form>
+                <div id="registerMessage" class="message"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 萌宠衣橱 | 让每只宠物都穿得舒适时尚 🐾</p>
+        </div>
+    </footer>
+
+    <script src="js/auth.js"></script>
+    <script src="js/register.js"></script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商品详情 - 萌宠衣橱</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">🐾 萌宠衣橱</div>
+            <nav>
+                <a href="index.html">首页</a>
+                <a href="products.html">商品列表</a>
+                <a href="cart.html">购物车</a>
+                <a href="about.html">关于我们</a>
+            </nav>
+            <div class="user-info">
+                <span id="userDisplay" style="display:none;">欢迎，<span id="username"></span></span>
+                <a href="login.html" id="loginBtn">登录</a>
+                <a href="register.html" id="registerBtn">注册</a>
+                <a href="profile.html" id="profileBtn" style="display:none;">个人中心</a>
+                <button id="logoutBtn" style="display:none;">退出</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="product-detail-section">
+            <div class="container">
+                <div class="breadcrumb">
+                    <a href="index.html">首页</a> / 
+                    <a href="products.html">商品列表</a> / 
+                    <span id="breadcrumbName">商品详情</span>
+                </div>
+
+                <div class="product-detail-grid">
+                    <div class="product-image-section">
+                        <div class="main-image">
+                            <img id="mainImage" src="" alt="商品图片">
+                        </div>
+                        <div class="image-gallery">
+                            <img class="thumbnail active" src="" alt="图片1">
+                            <img class="thumbnail" src="" alt="图片2">
+                            <img class="thumbnail" src="" alt="图片3">
+                            <img class="thumbnail" src="" alt="图片4">
+                        </div>
+                    </div>
+
+                    <div class="product-info-section">
+                        <h1 id="productName">商品名称</h1>
+                        <div class="product-rating">
+                            <span class="stars">⭐⭐⭐⭐⭐</span>
+                            <span class="review-count">(128条评价)</span>
+                        </div>
+                        <div class="product-price">
+                            <span class="current-price" id="productPrice">¥0.00</span>
+                            <span class="original-price">¥199.00</span>
+                            <span class="discount-badge">限时特惠</span>
+                        </div>
+
+                        <div class="product-description">
+                            <h3>🎨 商品特点</h3>
+                            <ul id="productFeatures">
+                                <li>✓ 优质面料，柔软舒适</li>
+                                <li>✓ 精致做工，耐穿耐洗</li>
+                                <li>✓ 时尚设计，萌趣可爱</li>
+                                <li>✓ 多种尺码，适合各种体型</li>
+                            </ul>
+                        </div>
+
+                        <div class="product-options">
+                            <div class="option-group">
+                                <label>尺码：</label>
+                                <div class="size-options">
+                                    <button class="size-btn active">S</button>
+                                    <button class="size-btn">M</button>
+                                    <button class="size-btn">L</button>
+                                    <button class="size-btn">XL</button>
+                                </div>
+                            </div>
+                            <div class="option-group">
+                                <label>颜色：</label>
+                                <div class="color-options">
+                                    <button class="color-btn active" style="background: #FFB6C1;">粉色</button>
+                                    <button class="color-btn" style="background: #87CEEB;">蓝色</button>
+                                    <button class="color-btn" style="background: #FFD700;">黄色</button>
+                                    <button class="color-btn" style="background: #98FB98;">绿色</button>
+                                </div>
+                            </div>
+                            <div class="option-group">
+                                <label>数量：</label>
+                                <div class="quantity-selector">
+                                    <button onclick="changeQuantity(-1)">-</button>
+                                    <input type="number" id="quantity" value="1" min="1" max="99">
+                                    <button onclick="changeQuantity(1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-actions">
+                            <button class="btn-primary btn-large" onclick="addToCartDetail()">
+                                🛒 加入购物车
+                            </button>
+                            <button class="btn-secondary btn-large" onclick="buyNow()">
+                                ⚡ 立即购买
+                            </button>
+                        </div>
+
+                        <div class="product-guarantee">
+                            <div class="guarantee-item">
+                                <span>✓</span> 7天无理由退换
+                            </div>
+                            <div class="guarantee-item">
+                                <span>✓</span> 全国包邮
+                            </div>
+                            <div class="guarantee-item">
+                                <span>✓</span> 正品保证
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-tabs">
+                    <div class="tab-buttons">
+                        <button class="tab-btn active" data-tab="details">商品详情</button>
+                        <button class="tab-btn" data-tab="reviews">用户评价</button>
+                        <button class="tab-btn" data-tab="qa">常见问题</button>
+                    </div>
+
+                    <div class="tab-content-area">
+                        <div id="detailsTab" class="detail-tab-content active">
+                            <h3>📝 详细说明</h3>
+                            <p>这款宠物服装采用高品质面料制作，柔软舒适，透气性好。精心设计的版型，完美贴合宠物身形，让您的爱宠穿着舒适又时尚。</p>
+                            <h4>材质说明：</h4>
+                            <p>• 面料：优质纯棉 + 弹力纤维<br>
+                               • 里料：柔软绒布<br>
+                               • 装饰：环保印染</p>
+                            <h4>尺码参考：</h4>
+                            <p>• S码：适合2-4kg宠物<br>
+                               • M码：适合4-7kg宠物<br>
+                               • L码：适合7-12kg宠物<br>
+                               • XL码：适合12kg以上宠物</p>
+                        </div>
+
+                        <div id="reviewsTab" class="detail-tab-content">
+                            <h3>💬 用户评价</h3>
+                            <div class="review-item">
+                                <div class="review-header">
+                                    <span class="reviewer">🐾 铲屎官小王</span>
+                                    <span class="review-stars">⭐⭐⭐⭐⭐</span>
+                                </div>
+                                <p>质量非常好，我家狗狗穿上超级可爱！面料很舒服，做工也很精致。</p>
+                                <span class="review-date">2026-02-05</span>
+                            </div>
+                            <div class="review-item">
+                                <div class="review-header">
+                                    <span class="reviewer">🐾 猫咪爱好者</span>
+                                    <span class="review-stars">⭐⭐⭐⭐⭐</span>
+                                </div>
+                                <p>尺码很准，颜色也很正。我家猫咪第一次穿衣服居然没有抗拒，说明真的很舒服！</p>
+                                <span class="review-date">2026-02-03</span>
+                            </div>
+                        </div>
+
+                        <div id="qaTab" class="detail-tab-content">
+                            <h3>❓ 常见问题</h3>
+                            <div class="qa-item">
+                                <h4>Q: 如何选择合适的尺码？</h4>
+                                <p>A: 建议测量宠物的胸围和背长，参考我们的尺码表选择。如果在两个尺码之间，建议选择大一号。</p>
+                            </div>
+                            <div class="qa-item">
+                                <h4>Q: 可以机洗吗？</h4>
+                                <p>A: 可以机洗，建议使用洗衣袋，水温不超过30度，自然晾干。</p>
+                            </div>
+                            <div class="qa-item">
+                                <h4>Q: 多久可以发货？</h4>
+                                <p>A: 现货商品24小时内发货，全国大部分地区2-3天可送达。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 萌宠衣橱 | 让每只宠物都穿得舒适时尚 🐾</p>
+        </div>
+    </footer>
+
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/product-detail.js"></script>
+</body>
+</html>

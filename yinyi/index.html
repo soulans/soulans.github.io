@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>萌宠衣橱 - 首页</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">🐾 萌宠衣橱</div>
+            <nav>
+                <a href="index.html">首页</a>
+                <a href="products.html">商品列表</a>
+                <a href="cart.html">购物车</a>
+                <a href="orders.html">我的订单</a>
+                <a href="about.html">关于我们</a>
+            </nav>
+            <div class="user-info">
+                <span id="userDisplay" style="display:none;">欢迎，<span id="username"></span></span>
+                <a href="login.html" id="loginBtn">登录</a>
+                <a href="register.html" id="registerBtn">注册</a>
+                <a href="profile.html" id="profileBtn" style="display:none;">个人中心</a>
+                <button id="logoutBtn" style="display:none;">退出</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-content">
+                <h1>🐶 给你的爱宠最温暖的呵护 🐱</h1>
+                <p>精选优质宠物服装，让你的毛孩子时尚又舒适</p>
+                <a href="products.html" class="btn-primary">立即选购</a>
+            </div>
+        </section>
+
+        <section class="features">
+            <div class="container">
+                <h2>为什么选择我们</h2>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="icon">🎨</div>
+                        <h3>时尚设计</h3>
+                        <p>紧跟潮流，让宠物成为街上最靓的崽</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="icon">🌟</div>
+                        <h3>优质材料</h3>
+                        <p>精选舒适面料，呵护宠物娇嫩肌肤</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="icon">💝</div>
+                        <h3>贴心服务</h3>
+                        <p>专业客服团队，随时为您解答疑问</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="icon">🚚</div>
+                        <h3>快速配送</h3>
+                        <p>全国包邮，48小时内快速送达</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="hot-products">
+            <div class="container">
+                <h2>🔥 热门商品</h2>
+                <div class="product-grid">
+                    <div class="product-card">
+                        <img src="images/温暖冬季外套.webp" alt="冬季外套">
+                        <h3>温暖冬季外套</h3>
+                        <p class="price">¥89.00</p>
+                        <button class="btn-add-cart">加入购物车</button>
+                    </div>
+                    <div class="product-card">
+                        <img src="images/萌系连帽卫衣.webp" alt="可爱卫衣">
+                        <h3>萌系连帽卫衣</h3>
+                        <p class="price">¥68.00</p>
+                        <button class="btn-add-cart">加入购物车</button>
+                    </div>
+                    <div class="product-card">
+                        <img src="images/防水透气雨衣.webp" alt="雨衣">
+                        <h3>防水透气雨衣</h3>
+                        <p class="price">¥56.00</p>
+                        <button class="btn-add-cart">加入购物车</button>
+                    </div>
+                    <div class="product-card">
+                        <img src="images/夏日清凉T恤.webp" alt="T恤">
+                        <h3>夏日清凉T恤</h3>
+                        <p class="price">¥45.00</p>
+                        <button class="btn-add-cart">加入购物车</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 萌宠衣橱 | 让每只宠物都穿得舒适时尚 🐾</p>
+        </div>
+    </footer>
+
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

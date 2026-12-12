@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - 萌宠衣橱</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">🐾 萌宠衣橱</div>
+            <nav>
+                <a href="index.html">首页</a>
+                <a href="products.html">商品列表</a>
+                <a href="cart.html">购物车</a>
+                <a href="orders.html">我的订单</a>
+                <a href="about.html">关于我们</a>
+            </nav>
+            <div class="user-info">
+                <span id="userDisplay" style="display:none;">欢迎，<span id="username"></span></span>
+                <a href="login.html" id="loginBtn">登录</a>
+                <a href="register.html" id="registerBtn">注册</a>
+                <a href="profile.html" id="profileBtn" style="display:none;">个人中心</a>
+                <button id="logoutBtn" style="display:none;">退出</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <div class="container">
+                <h1>👤 个人中心</h1>
+            </div>
+        </section>
+
+        <section class="profile-section">
+            <div class="container">
+                <div class="profile-grid">
+                    <div class="profile-sidebar">
+                        <div class="profile-avatar">
+                            <div class="avatar-circle">🐾</div>
+                            <h3 id="profileUsername">用户名</h3>
+                        </div>
+                        <nav class="profile-nav">
+                            <a href="#" class="active" data-tab="info">个人信息</a>
+                            <a href="#" data-tab="orders">我的订单</a>
+                            <a href="#" data-tab="pets">我的宠物</a>
+                            <a href="#" data-tab="settings">账户设置</a>
+                        </nav>
+                    </div>
+
+                    <div class="profile-content">
+                        <div id="infoTab" class="tab-content active">
+                            <h2>个人信息</h2>
+                            <div class="info-card">
+                                <div class="info-row">
+                                    <span class="label">用户名：</span>
+                                    <span id="infoUsername">-</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="label">邮箱：</span>
+                                    <span id="infoEmail">-</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="label">注册时间：</span>
+                                    <span id="infoRegDate">-</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="label">会员等级：</span>
+                                    <span class="badge">普通会员</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="ordersTab" class="tab-content">
+                            <h2>我的订单</h2>
+                            <div class="orders-list">
+                                <div class="empty-state">
+                                    <div class="empty-icon">📦</div>
+                                    <p>暂无订单记录</p>
+                                    <a href="products.html" class="btn-primary">去购物</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="petsTab" class="tab-content">
+                            <h2>我的宠物</h2>
+                            <div class="pets-grid">
+                                <div class="pet-card add-pet">
+                                    <div class="add-icon">➕</div>
+                                    <p>添加宠物信息</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="settingsTab" class="tab-content">
+                            <h2>账户设置</h2>
+                            <div class="settings-card">
+                                <h3>修改密码</h3>
+                                <form id="changePasswordForm">
+                                    <div class="form-group">
+                                        <label>当前密码</label>
+                                        <input type="password" placeholder="请输入当前密码">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>新密码</label>
+                                        <input type="password" placeholder="请输入新密码">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>确认新密码</label>
+                                        <input type="password" placeholder="请再次输入新密码">
+                                    </div>
+                                    <button type="submit" class="btn-primary">保存修改</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 萌宠衣橱 | 让每只宠物都穿得舒适时尚 🐾</p>
+        </div>
+    </footer>
+
+    <script src="js/auth.js"></script>
+    <script src="js/profile.js"></script>
+</body>
+</html>

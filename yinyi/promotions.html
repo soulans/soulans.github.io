@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>优惠活动 - 萌宠衣橱</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">🐾 萌宠衣橱</div>
+            <nav>
+                <a href="index.html">首页</a>
+                <a href="products.html">商品列表</a>
+                <a href="cart.html">购物车</a>
+                <a href="orders.html">我的订单</a>
+                <a href="about.html">关于我们</a>
+            </nav>
+            <div class="user-info">
+                <span id="userDisplay" style="display:none;">欢迎，<span id="username"></span></span>
+                <a href="login.html" id="loginBtn">登录</a>
+                <a href="register.html" id="registerBtn">注册</a>
+                <a href="profile.html" id="profileBtn" style="display:none;">个人中心</a>
+                <button id="logoutBtn" style="display:none;">退出</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <div class="container">
+                <h1>🎉 优惠活动</h1>
+                <p>超值优惠，不容错过！</p>
+            </div>
+        </section>
+
+        <section class="promotions-section">
+            <div class="container">
+                <!-- 限时秒杀 -->
+                <div class="promo-category">
+                    <h2>⚡ 限时秒杀</h2>
+                    <div class="countdown-timer">
+                        <span>距离活动结束还有：</span>
+                        <div class="timer">
+                            <div class="time-unit">
+                                <span id="hours">12</span>
+                                <label>时</label>
+                            </div>
+                            <div class="time-unit">
+                                <span id="minutes">34</span>
+                                <label>分</label>
+                            </div>
+                            <div class="time-unit">
+                                <span id="seconds">56</span>
+                                <label>秒</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flash-sale-grid">
+                        <div class="flash-sale-card">
+                            <div class="sale-badge">限时5折</div>
+                            <img src="images/温暖冬季外套.webp" alt="冬季外套">
+                            <h3>温暖冬季外套</h3>
+                            <div class="price-row">
+                                <span class="sale-price">¥44.50</span>
+                                <span class="original-price">¥89.00</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress" style="width: 65%"></div>
+                            </div>
+                            <p class="stock-info">已抢65%</p>
+                            <button class="btn-primary btn-full" onclick="quickBuy(1)">立即抢购</button>
+                        </div>
+                        <div class="flash-sale-card">
+                            <div class="sale-badge">限时6折</div>
+                            <img src="images/萌系连帽卫衣.webp" alt="可爱卫衣">
+                            <h3>萌系连帽卫衣</h3>
+                            <div class="price-row">
+                                <span class="sale-price">¥40.80</span>
+                                <span class="original-price">¥68.00</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress" style="width: 42%"></div>
+                            </div>
+                            <p class="stock-info">已抢42%</p>
+                            <button class="btn-primary btn-full" onclick="quickBuy(2)">立即抢购</button>
+                        </div>
+                        <div class="flash-sale-card">
+                            <div class="sale-badge">限时7折</div>
+                            <img src="images/防水透气雨衣.webp" alt="雨衣">
+                            <h3>防水透气雨衣</h3>
+                            <div class="price-row">
+                                <span class="sale-price">¥39.20</span>
+                                <span class="original-price">¥56.00</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress" style="width: 88%"></div>
+                            </div>
+                            <p class="stock-info">已抢88%</p>
+                            <button class="btn-primary btn-full" onclick="quickBuy(3)">立即抢购</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 优惠券中心 -->
+                <div class="promo-category">
+                    <h2>🎫 优惠券中心</h2>
+                    <div class="coupon-grid">
+                        <div class="coupon-card">
+                            <div class="coupon-left">
+                                <div class="coupon-amount">¥20</div>
+                                <div class="coupon-condition">满100元可用</div>
+                            </div>
+                            <div class="coupon-right">
+                                <h4>新人专享券</h4>
+                                <p>有效期至：2026-03-31</p>
+                                <button class="btn-coupon" onclick="receiveCoupon('新人专享券')">立即领取</button>
+                            </div>
+                        </div>
+                        <div class="coupon-card">
+                            <div class="coupon-left">
+                                <div class="coupon-amount">¥50</div>
+                                <div class="coupon-condition">满200元可用</div>
+                            </div>
+                            <div class="coupon-right">
+                                <h4>春季特惠券</h4>
+                                <p>有效期至：2026-03-31</p>
+                                <button class="btn-coupon" onclick="receiveCoupon('春季特惠券')">立即领取</button>
+                            </div>
+                        </div>
+                        <div class="coupon-card">
+                            <div class="coupon-left">
+                                <div class="coupon-amount">¥100</div>
+                                <div class="coupon-condition">满500元可用</div>
+                            </div>
+                            <div class="coupon-right">
+                                <h4>VIP专属券</h4>
+                                <p>有效期至：2026-03-31</p>
+                                <button class="btn-coupon" onclick="receiveCoupon('VIP专属券')">立即领取</button>
+                            </div>
+                        </div>
+                        <div class="coupon-card">
+                            <div class="coupon-left">
+                                <div class="coupon-amount">8.8折</div>
+                                <div class="coupon-condition">全场通用</div>
+                            </div>
+                            <div class="coupon-right">
+                                <h4>周末狂欢券</h4>
+                                <p>有效期至：2026-02-28</p>
+                                <button class="btn-coupon" onclick="receiveCoupon('周末狂欢券')">立即领取</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 满减活动 -->
+                <div class="promo-category">
+                    <h2>💰 满减活动</h2>
+                    <div class="discount-rules">
+                        <div class="rule-card">
+                            <div class="rule-icon">🎁</div>
+                            <h3>满99减10</h3>
+                            <p>购物满99元立减10元</p>
+                            <a href="products.html" class="btn-secondary">去购物</a>
+                        </div>
+                        <div class="rule-card">
+                            <div class="rule-icon">🎁</div>
+                            <h3>满199减30</h3>
+                            <p>购物满199元立减30元</p>
+                            <a href="products.html" class="btn-secondary">去购物</a>
+                        </div>
+                        <div class="rule-card">
+                            <div class="rule-icon">🎁</div>
+                            <h3>满299减50</h3>
+                            <p>购物满299元立减50元</p>
+                            <a href="products.html" class="btn-secondary">去购物</a>
+                        </div>
+                        <div class="rule-card">
+                            <div class="rule-icon">🎁</div>
+                            <h3>满499减100</h3>
+                            <p>购物满499元立减100元</p>
+                            <a href="products.html" class="btn-secondary">去购物</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 会员特权 -->
+                <div class="promo-category">
+                    <h2>👑 会员特权</h2>
+                    <div class="membership-benefits">
+                        <div class="benefit-card">
+                            <div class="benefit-icon">🌟</div>
+                            <h3>普通会员</h3>
+                            <ul>
+                                <li>✓ 积分返现</li>
+                                <li>✓ 生日礼券</li>
+                                <li>✓ 专属客服</li>
+                            </ul>
+                            <p class="benefit-price">免费注册</p>
+                        </div>
+                        <div class="benefit-card vip">
+                            <div class="vip-badge">推荐</div>
+                            <div class="benefit-icon">💎</div>
+                            <h3>VIP会员</h3>
+                            <ul>
+                                <li>✓ 全场9折优惠</li>
+                                <li>✓ 每月专属券</li>
+                                <li>✓ 优先发货</li>
+                                <li>✓ 免费退换货</li>
+                            </ul>
+                            <p class="benefit-price">¥99/年</p>
+                            <button class="btn-primary btn-full">立即开通</button>
+                        </div>
+                        <div class="benefit-card">
+                            <div class="benefit-icon">👑</div>
+                            <h3>超级VIP</h3>
+                            <ul>
+                                <li>✓ 全场8折优惠</li>
+                                <li>✓ 每周专属券</li>
+                                <li>✓ 新品优先购</li>
+                                <li>✓ 专属客服经理</li>
+                                <li>✓ 终身免运费</li>
+                            </ul>
+                            <p class="benefit-price">¥299/年</p>
+                            <button class="btn-primary btn-full">立即开通</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 萌宠衣橱 | 让每只宠物都穿得舒适时尚 🐾</p>
+        </div>
+    </footer>
+
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/promotions.js"></script>
+</body>
+</html>

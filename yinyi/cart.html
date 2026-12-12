@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>购物车 - 萌宠衣橱</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">🐾 萌宠衣橱</div>
+            <nav>
+                <a href="index.html">首页</a>
+                <a href="products.html">商品列表</a>
+                <a href="cart.html" class="active">购物车</a>
+                <a href="orders.html">我的订单</a>
+                <a href="about.html">关于我们</a>
+            </nav>
+            <div class="user-info">
+                <span id="userDisplay" style="display:none;">欢迎，<span id="username"></span></span>
+                <a href="login.html" id="loginBtn">登录</a>
+                <a href="register.html" id="registerBtn">注册</a>
+                <a href="profile.html" id="profileBtn" style="display:none;">个人中心</a>
+                <button id="logoutBtn" style="display:none;">退出</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <div class="container">
+                <h1>🛒 购物车</h1>
+            </div>
+        </section>
+
+        <section class="cart-section">
+            <div class="container">
+                <div id="cartContent">
+                    <div id="emptyCart" class="empty-state">
+                        <div class="empty-icon">🛍️</div>
+                        <h3>购物车是空的</h3>
+                        <p>快去挑选您喜欢的宠物服装吧！</p>
+                        <a href="products.html" class="btn-primary">去购物</a>
+                    </div>
+                    <div id="cartItems" style="display:none;">
+                        <table class="cart-table">
+                            <thead>
+                                <tr>
+                                    <th>商品</th>
+                                    <th>价格</th>
+                                    <th>数量</th>
+                                    <th>小计</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cartTableBody">
+                            </tbody>
+                        </table>
+                        <div class="cart-summary">
+                            <div class="summary-row">
+                                <span>商品总计：</span>
+                                <span id="totalPrice">¥0.00</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>运费：</span>
+                                <span>免费</span>
+                            </div>
+                            <div class="summary-row total">
+                                <span>总计：</span>
+                                <span id="finalPrice">¥0.00</span>
+                            </div>
+                            <button class="btn-primary btn-full" onclick="checkout()">结算</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 萌宠衣橱 | 让每只宠物都穿得舒适时尚 🐾</p>
+        </div>
+    </footer>
+
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/cart.js"></script>
+</body>
+</html>

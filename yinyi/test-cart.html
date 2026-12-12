@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>购物车功能测试</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .test-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        .test-button {
+            margin: 0.5rem;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #FF6B9D 0%, #FFA07A 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .test-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .result {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+        }
+        .error {
+            border-left-color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">🐾 萌宠衣橱</div>
+            <nav>
+                <a href="index.html">首页</a>
+                <a href="products.html">商品列表</a>
+                <a href="cart.html">购物车</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="test-container">
+        <h1>🛒 购物车功能测试</h1>
+        
+        <div class="test-section">
+            <h2>测试1：添加商品到购物车</h2>
+            <button class="test-button" onclick="testAddToCart()">添加测试商品</button>
+            <div id="result1" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>测试2：查看购物车内容</h2>
+            <button class="test-button" onclick="testViewCart()">查看购物车</button>
+            <div id="result2" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>测试3：计算总价</h2>
+            <button class="test-button" onclick="testGetTotal()">计算总价</button>
+            <div id="result3" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>测试4：清空购物车</h2>
+            <button class="test-button" onclick="testClearCart()">清空购物车</button>
+            <div id="result4" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>测试5：跳转到购物车页面</h2>
+            <button class="test-button" onclick="goToCart()">前往购物车页面</button>
+        </div>
+
+        <div class="test-section" style="background: #fff3cd;">
+            <h3>💡 测试说明</h3>
+            <ul>
+                <li>点击上方按钮测试各项功能</li>
+                <li>测试结果会显示在每个按钮下方</li>
+                <li>如果Cart对象未定义，说明main.js未正确加载</li>
+                <li>测试完成后可以前往购物车页面查看实际效果</li>
+            </ul>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 萌宠衣橱 | 让每只宠物都穿得舒适时尚 🐾</p>
+        </div>
+    </footer>
+
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        function testAddToCart() {
+            const result = document.getElementById('result1');
+            try {
+                if (typeof Cart === 'undefined') {
+                    throw new Error('Cart对象未定义！请检查main.js是否正确加载。');
+                }
+                
+                Cart.addItem({
+                    name: '测试商品 - 温暖冬季外套',
+                    price: 89.00,
+                    quantity: 1
+                });
+                
+                result.className = 'result';
+                result.innerHTML = '✅ 成功添加商品到购物车！<br>商品名称：测试商品 - 温暖冬季外套<br>价格：¥89.00';
+                result.style.display = 'block';
+            } catch (error) {
+                result.className = 'result error';
+                result.innerHTML = '❌ 错误：' + error.message;
+                result.style.display = 'block';
+            }
+        }
+
+        function testViewCart() {
+            const result = document.getElementById('result2');
+            try {
+                if (typeof Cart === 'undefined') {
+                    throw new Error('Cart对象未定义！');
+                }
+                
+                const items = Cart.getItems();
+                if (items.length === 0) {
+                    result.className = 'result';
+                    result.innerHTML = '📭 购物车是空的';
+                } else {
+                    let html = '✅ 购物车中有 ' + items.length + ' 种商品：<br><br>';
+                    items.forEach((item, index) => {
+                        html += `${index + 1}. ${item.name} - ¥${item.price.toFixed(2)} x ${item.quantity}<br>`;
+                    });
+                    result.className = 'result';
+                    result.innerHTML = html;
+                }
+                result.style.display = 'block';
+            } catch (error) {
+                result.className = 'result error';
+                result.innerHTML = '❌ 错误：' + error.message;
+                result.style.display = 'block';
+            }
+        }
+
+        function testGetTotal() {
+            const result = document.getElementById('result3');
+            try {
+                if (typeof Cart === 'undefined') {
+                    throw new Error('Cart对象未定义！');
+                }
+                
+                const total = Cart.getTotal();
+                result.className = 'result';
+                result.innerHTML = '✅ 购物车总价：¥' + total.toFixed(2);
+                result.style.display = 'block';
+            } catch (error) {
+                result.className = 'result error';
+                result.innerHTML = '❌ 错误：' + error.message;
+                result.style.display = 'block';
+            }
+        }
+
+        function testClearCart() {
+            const result = document.getElementById('result4');
+            try {
+                if (typeof Cart === 'undefined') {
+                    throw new Error('Cart对象未定义！');
+                }
+                
+                if (confirm('确定要清空购物车吗？')) {
+                    Cart.clear();
+                    result.className = 'result';
+                    result.innerHTML = '✅ 购物车已清空';
+                    result.style.display = 'block';
+                }
+            } catch (error) {
+                result.className = 'result error';
+                result.innerHTML = '❌ 错误：' + error.message;
+                result.style.display = 'block';
+            }
+        }
+
+        function goToCart() {
+            window.location.href = 'cart.html';
+        }
+
+        // 页面加载时检查Cart对象
+        window.addEventListener('DOMContentLoaded', () => {
+            if (typeof Cart === 'undefined') {
+                alert('⚠️ 警告：Cart对象未定义！\n请检查main.js是否正确加载。');
+            } else {
+                console.log('✅ Cart对象已正确加载');
+                console.log('Cart对象方法：', Object.keys(Cart));
+            }
+        });
+    </script>
+</body>
+</html>

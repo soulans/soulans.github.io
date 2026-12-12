@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>帮助中心 - 萌宠衣橱</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">🐾 萌宠衣橱</div>
+            <nav>
+                <a href="index.html">首页</a>
+                <a href="products.html">商品列表</a>
+                <a href="cart.html">购物车</a>
+                <a href="orders.html">我的订单</a>
+                <a href="about.html">关于我们</a>
+            </nav>
+            <div class="user-info">
+                <span id="userDisplay" style="display:none;">欢迎，<span id="username"></span></span>
+                <a href="login.html" id="loginBtn">登录</a>
+                <a href="register.html" id="registerBtn">注册</a>
+                <a href="profile.html" id="profileBtn" style="display:none;">个人中心</a>
+                <button id="logoutBtn" style="display:none;">退出</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <div class="container">
+                <h1>❓ 帮助中心</h1>
+                <p>为您解答疑问，提供贴心服务</p>
+            </div>
+        </section>
+
+        <section class="help-section">
+            <div class="container">
+                <div class="help-search">
+                    <input type="text" id="helpSearch" placeholder="搜索您的问题..." onkeyup="searchHelp()">
+                    <button class="btn-search">🔍 搜索</button>
+                </div>
+
+                <div class="help-categories">
+                    <button class="help-cat-btn active" onclick="showCategory('all')">全部</button>
+                    <button class="help-cat-btn" onclick="showCategory('order')">订单相关</button>
+                    <button class="help-cat-btn" onclick="showCategory('payment')">支付问题</button>
+                    <button class="help-cat-btn" onclick="showCategory('shipping')">配送问题</button>
+                    <button class="help-cat-btn" onclick="showCategory('product')">商品问题</button>
+                    <button class="help-cat-btn" onclick="showCategory('account')">账户问题</button>
+                </div>
+
+                <div class="help-content">
+                    <!-- 订单相关 -->
+                    <div class="help-category-section" data-category="order">
+                        <h2>📦 订单相关</h2>
+                        <div class="faq-list">
+                            <div class="faq-item">
+                                <div class="faq-question" onclick="toggleAnswer(this)">
+                                    <span>如何查看我的订单？</span>
+                                    <span class="toggle-icon">▼</span>
+                                </div>
+                                <div class="faq-answer">
+                                    <p>登录后点击导航栏的"我的订单"，即可查看所有订单记录。您也可以在个人中心的"我的订单"标签中查看。</p>
+                                </div>
+                            </div>
+                            <div class="faq-item">
+                                <div class="faq-question" onclick="toggleAnswer(this)">
+                                    <span>如何取消订单？</span>
+                                    <span class="toggle-icon">▼</span>
+                                </div>
+                                <div class="faq-answer">
+                                    <p>在订单列表中找到待付款的订单，点击"取消订单"按钮即可。已付款的订单需要联系客服处理退款。</p>
+                                </div>
+                            </div>
+                            <div class="faq-item">
+                                <div class="faq-question" onclick="toggleAnswer(this)">
+                                    <span>订单多久会发货？</span>
+                                    <span class="toggle-icon">▼</span>
+                                </div>
+                                <div class="faq-answer">
+                                    <p>现货商品在付款后24小时内发货，预售商品会在商品详情页标注发货时间。节假日可能会有延迟。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 支付问题 -->
+                    <div class="help-category-section" data-category="payment">
+                        <h2>💳 支付问题</h2>
+                        <div class="faq-list">
+                            <div class="faq-item">
+                                <div class="faq-question" onclick="toggleAnswer(this)">
+                                    <span>支持哪些支付方式？</span>
+                                    <span class="toggle-icon">▼</span>
+                                </div>
+                                <div class="faq-answer">
+                                    <p>我们支持微信支付、支付宝、银联卡支付等多种支付方式。选择您方便的支付方式即可。</p>
+                                </div>
+                            </div>
+                            <div class="faq-item">
+                                <div class="faq-question" onclick="toggleAnswer(this)">
+                                    <span>支付失败怎么办？</span>
+                                    <span class="toggle-icon">▼</span>
+                                </div>
+                                <div class="faq-answer">
+                                    <p>请检查网络连接和账户余额。如果问题持续，请联系客服或更换支付方式。订单会保留30分钟等待支付。</p>
+                                </div>
+                            </div>
+                            <div class="faq-item">
+                                <div class="faq-question" onclick="toggleAnswer(this)">
+                                    <span>如何申请退款？</span>
+                                    <span class="toggle-icon">▼</span>
+                                </div>
+                                <div class="faq-answer">
+                                    <p>在订单详情页点击"申请退款"，填写退款原因。审核通过后，款项会在3-7个工作日内退回原支付账户。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 配送问题 -->
+                    <div class="help-category-section" data-category="shipping">
+                        <h2>🚚 配送问题</h2>
+                        <div class="faq-list">
+                            <div class="faq-item">
+                                <div class="faq-question" onclick="toggleAnswer(this)">
+                                    <span>配送范围和运费？</span>
+                                    <span class="toggle-icon">▼</span>
+                                </div>
+                                <div class="faq-answer">
+                                    <p>全国大部分地区支持配送，全场包邮。偏远地区（新疆、西藏、内蒙古部分地区）可能需要补运费。</p>
+                                </div>
+                            </div>
+                            <div class="faq-item">
+                                <div class="faq-question" onclick="toggleAnswer(this)">
+                                    <span>多久能收到货？</span>
+                                    <span class="toggle-icon">▼</span>
+                                </div>
+                                <div class="faq-answer">
+                                    <p>一般情况下，发货后2-3天可送达。具体时间取决于您的收货地址和物流情况。</p>
+                                </div>
+                            </div>
+                            <div class="faq-item">
+                                <div class="faq-question" onclick="toggleAnswer(this)">
+                                    <span>如何修改收货地址？</span>
+                                    <span class="toggle-icon">▼</span>
+                                </div>
+                                <div class="faq-answer">
+                                    <p>未发货的订单可以联系客服修改地址。已发货的订单需要联系快递公司进行地址拦截修改。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 商品问题 -->
+                    <div class="help-category-section" data-category="product">
+                        <h2>👕 商品问题</h2>
+                        <div class="faq-list">
+                            <div class="faq-item">
+                                <div class="faq-question" onclick="toggleAnswer(this)">
+                                    <span>如何选择合适的尺码？</span>
+                                    <span class="toggle-icon">▼</span>
+                                </div>
+                                <div class="faq-answer">
+                                    <p>每个商品详情页都有详细的尺码表。建议测量宠物的胸围、背长等数据，对照尺码表选择。如有疑问可咨询客服。</p>
+                                </div>
+                            </div>
+                            <div class="faq-item">
+                                <div class="faq-question" onclick="toggleAnswer(this)">
+                                    <span>商品可以退换吗？</span>
+                                    <span class="toggle-icon">▼</span>
+                                </div>
+                                <div class="faq-answer">
+                                    <p>支持7天无理由退换货。商品需保持吊牌完整、未洗涤、无破损。特价商品和定制商品不支持退换。</p>
+                                </div>
+                            </div>
+                            <div class="faq-item">
+                                <div class="faq-question" onclick="toggleAnswer(this)">
+                                    <span>商品质量有保证吗？</span>
+                                    <span class="toggle-icon">▼</span>
+                                </div>
+                                <div class="faq-answer">
+                                    <p>所有商品均经过严格质检，使用环保安全材料。如收到商品有质量问题，可申请退换货或补偿。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 账户问题 -->
+                    <div class="help-category-section" data-category="account">
+                        <h2>👤 账户问题</h2>
+                        <div class="faq-list">
+                            <div class="faq-item">
+                                <div class="faq-question" onclick="toggleAnswer(this)">
+                                    <span>忘记密码怎么办？</span>
+                                    <span class="toggle-icon">▼</span>
+                                </div>
+                                <div class="faq-answer">
+                                    <p>在登录页面点击"忘记密码"，通过注册邮箱接收重置密码链接。如无法接收，请联系客服处理。</p>
+                                </div>
+                            </div>
+                            <div class="faq-item">
+                                <div class="faq-question" onclick="toggleAnswer(this)">
+                                    <span>如何修改个人信息？</span>
+                                    <span class="toggle-icon">▼</span>
+                                </div>
+                                <div class="faq-answer">
+                                    <p>登录后进入个人中心，在"账户设置"中可以修改密码、邮箱等信息。</p>
+                                </div>
+                            </div>
+                            <div class="faq-item">
+                                <div class="faq-question" onclick="toggleAnswer(this)">
+                                    <span>如何注销账户？</span>
+                                    <span class="toggle-icon">▼</span>
+                                </div>
+                                <div class="faq-answer">
+                                    <p>请联系客服申请注销账户。注销前请确保没有未完成的订单，账户余额和优惠券将被清空。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 联系客服 -->
+                <div class="contact-support">
+                    <h2>💬 还有其他问题？</h2>
+                    <p>如果以上内容没有解决您的问题，欢迎联系我们的客服团队</p>
+                    <div class="support-options">
+                        <div class="support-card">
+                            <div class="support-icon">📞</div>
+                            <h3>电话客服</h3>
+                            <p>400-888-6666</p>
+                            <p class="support-time">9:00-21:00</p>
+                        </div>
+                        <div class="support-card">
+                            <div class="support-icon">💬</div>
+                            <h3>在线客服</h3>
+                            <button class="btn-primary" onclick="alert('在线客服功能开发中...')">立即咨询</button>
+                        </div>
+                        <div class="support-card">
+                            <div class="support-icon">📧</div>
+                            <h3>邮件咨询</h3>
+                            <p>service@petwardrobe.com</p>
+                            <a href="contact.html" class="btn-secondary">发送邮件</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 萌宠衣橱 | 让每只宠物都穿得舒适时尚 🐾</p>
+        </div>
+    </footer>
+
+    <script src="js/auth.js"></script>
+    <script src="js/help.js"></script>
+</body>
+</html>
