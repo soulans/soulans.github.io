@@ -9,8 +9,12 @@
 
   var DATA = window.JIUYIN_DATA || { title: '玖音接单排单表', exhibitions: [], generatedAt: '' };
   var EXS = Array.isArray(DATA.exhibitions) ? DATA.exhibitions : [];
+  var CAL = Array.isArray(DATA.calendar) ? DATA.calendar : [];
   var APP = document.getElementById('app');
   var lastDetailDate = null;      // 从单日进入平铺前正在看的那天，返回时回到它
+
+  /** 软件名（与站点标题分开）：引导页用，老工程没有该字段时回落 */
+  var APP_NAME = DATA.appName || '玖音接单排单表';   // 客户端展示名，与管理端软件名分开
 
   /* ---------- 工具 ---------- */
 
@@ -61,16 +65,383 @@
       (m ? '<img src="' + esc(m) + '" alt="">' : '✦') + '</span>';
   }
 
-  function shell(inner, wide) {
+  /** 顶部模式导航：segmented 分段器（参考「编辑 / 管理」那种胶囊切换） */
+  function modeNavHTML(active) {
+    function tab(mode, hash, ico, text) {
+      return '<a class="mode-tab' + (active === mode ? ' on' : '') + '" href="' + hash +
+        '" data-act="mode" data-mode="' + mode + '" role="button" tabindex="0" aria-current="' +
+        (active === mode ? 'page' : 'false') + '"><span class="mt-ico">' + ico + '</span>' + text + '</a>';
+    }
+    return '<nav class="mode-nav" role="tablist" aria-label="模式切换">' +
+      '<span class="mode-nav-track">' +
+      tab('exhibition', '#/', '◈', '场照排单') +
+      tab('daily', '#/daily', '◷', '日常约单') +
+      '</span>' +
+      '</nav>';
+  }
+
+  function shell(inner, wide, mode) {
     var b = brand();
     var sub = b.subtitle == null ? '漫展档期一览 · 点击查看每日可预约时间' : b.subtitle;
     return '<header class="topbar"><div class="topbar-inner">' +
       '<div class="brand">' + markHTML() +
       '<div><h1 class="title">' + esc(b.title || DATA.title || '玖音接单排单表') + '</h1>' +
       (sub ? '<p class="subtitle">' + esc(sub) + '</p>' : '') + '</div></div>' +
+      (mode === 'guide' ? '' : modeNavHTML(mode || 'exhibition')) +
       '</div></header><main class="wrap' + (wide ? ' wrap-wide' : '') + '">' + inner +
       '<p class="foot">最近更新 ' +
       esc(fmtGenerated(DATA.generatedAt) || '—') + '</p></main>';
+  }
+
+  /* ---------- 引导页 ---------- */
+
+  function renderGuide() {
+    var bookingCount = CAL.reduce(function (n, d) { return n + (d.bookings || []).length; }, 0);
+    var exCount = EXS.length;
+    var inner = '<div class="guide">' +
+      '<div class="guide-grid">' +
+      '<a class="guide-card" href="#/" data-act="mode" data-mode="exhibition" role="button" tabindex="0">' +
+      '<span class="gc-ico ex">◈</span><b>场照排单</b>' +
+      '<small>' + exCount + ' 场漫展 · 按日期查看每日可预约时段</small><span class="gc-go">进入 →</span></a>' +
+      '<a class="guide-card" href="#/daily" data-act="mode" data-mode="daily" role="button" tabindex="0">' +
+      '<span class="gc-ico daily">◷</span><b>日常约单</b>' +
+      '<small>' + bookingCount + ' 条约单 · 月历里一眼看完整月安排</small><span class="gc-go">进入 →</span></a>' +
+      '</div></div>';
+    APP.innerHTML = shell(inner, false, 'guide');
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- 日常约单 ---------- */
+
+  var KIND_CN = { workday: '工作日', weekend: '周末', holiday: '法定假日', makeup: '调休上班' };
+
+  function bookingHTML(bk) {
+    var cls = 'bk-status ' + (bk.status === 'done' ? 'done' : bk.status === 'pending' ? 'pending' : 'booked');
+    var tags = '';
+    if (bk.cn) tags += '<span class="bk-tag">CN · ' + esc(bk.cn) + '</span>';
+    if (bk.ip) tags += '<span class="bk-tag">IP · ' + esc(bk.ip) + '</span>';
+    if (bk.role) tags += '<span class="bk-tag">角色 · ' + esc(bk.role) + '</span>';
+    return '<div class="bk-item">' +
+      '<div class="bk-time">' + esc(bk.time) + '<small>至 ' + esc(bk.end || '') + '</small></div>' +
+      '<div class="bk-main">' +
+      '<div class="bk-line"><b>' + esc(bk.title || '约单') + '</b>' +
+      '<span class="' + cls + '">' + esc(bk.statusText || '') + '</span></div>' +
+      (tags ? '<div class="bk-tags">' + tags + '</div>' : '') +
+      (bk.note ? '<div class="bk-note">' + esc(bk.note) + '</div>' : '') +
+      '</div></div>';
+  }
+
+  var YEARVIEW = DATA.yearView || { years: [], defaultYear: null, byYear: {} };
+  var YEARS = YEARVIEW.years || [];
+  var WEEK_CN = ['一', '二', '三', '四', '五', '六', '日'];
+  var LEVEL_CN = { both: '场照+约单', photo: '场照', book: '约单', free: '空闲' };
+
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+
+  /** 浏览器本地“今天”，只用于页头提示与回到今天，不参与档期计算 */
+  function todayState() {
+    var d = new Date();
+    var w = WEEK_CN[(d.getDay() + 6) % 7];
+    return {
+      year: d.getFullYear(),
+      key: d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()),
+      label: d.getFullYear() + '年' + pad2(d.getMonth() + 1) + '月' + pad2(d.getDate()) + '日 周' + w
+    };
+  }
+
+  /** 页头右侧：「回到今天」+ 今天日期。选中的月份不是本月（含同年其他月）就出按钮 */
+  function yearNowHTML(year) {
+    var t = todayState();
+    var y = year || currentYear || t.year;
+    var selKey = currentMonth || (y + '-01');
+    var back = (YEARS.indexOf(t.year) >= 0 && selKey !== t.key.slice(0, 7))
+      ? '<button class="yp-today" data-act="year-today" title="回到今天并选中今天">回到今天</button>'
+      : '';
+    return back + '<small>今天 · ' + esc(t.label) + '</small>';
+  }
+
+  /** 年份翻页条：‹ 2027 年 ›，年份显示在中间；选中的月份不是当月时右侧出现「回到今天」 */
+  function yearPagerHTML(year) {
+    if (!YEARS.length) return '';
+    var i = YEARS.indexOf(year);
+    if (i < 0) i = YEARS.length - 1;
+    var prevDisabled = i <= 0 ? ' disabled' : '';
+    var nextDisabled = i >= YEARS.length - 1 ? ' disabled' : '';
+    return '<div class="year-head"><div class="year-pager">' +
+      '<button class="yp-arrow" data-act="year-prev"' + prevDisabled +
+      ' role="button" aria-label="上一年" title="上一年">‹</button>' +
+      '<span class="yp-label">' + esc(year) + '<small>年</small></span>' +
+      '<button class="yp-arrow" data-act="year-next"' + nextDisabled +
+      ' role="button" aria-label="下一年" title="下一年">›</button>' +
+      '</div><div class="year-now">' + yearNowHTML(year) + '</div></div>';
+  }
+
+  /**
+   * 日历格：big=false 用于全年 12 个月的缩略按钮（只留忙闲色与角标）；
+   * big=true 用于下方当月大月历（节日名称与日期同行、可点选展开当天排单）。
+   */
+  function cellHTML(c, big) {
+    if (c.blank) {
+      return '<span class="yc' + (big ? ' big' : '') + ' blank">' +
+        (c.outDay != null ? c.outDay : '') + '</span>';
+    }
+    var mark = '';
+    if (c.holiday) mark = '<i class="yc-mark hol"></i>';
+    else if (c.festival) mark = '<i class="yc-mark fest"></i>';
+    else if (c.kind === 'makeup') mark = '<i class="yc-mark mk"></i>';
+    var name = '';
+    if (big) {
+      if (c.holiday) name = '<span class="yc-name hol">' + esc(c.holiday) + '</span>';
+      else if (c.festival) name = '<span class="yc-name fest">' + esc(c.festival) + '</span>';
+      else if (c.kind === 'makeup') name = '<span class="yc-name mk">调休</span>';
+    }
+    var extra = '';
+    if (big && c.avatar) {
+      extra += '<img class="yc-avatar" src="' + esc(c.avatar) + '" alt="" aria-hidden="true">';
+    }
+    if (big && c.busyName) {
+      extra += '<span class="yc-who">' + esc(c.busyName) + '</span>';
+    }
+    return '<span class="yc' + (big ? ' big' : '') + ' lv-' + esc(c.level) +
+      ' k-' + esc(c.kind) + (c.holiday ? ' h-hol' : '') + (c.festival ? ' h-fest' : '') +
+      (c.date === dailySelectedDate ? ' sel' : '') + '"' +
+      (big ? ' data-act="cal-day" data-date="' + esc(c.date) +
+        '" role="button" tabindex="0"' : '') +
+      ' title="' + esc(c.tip) + '">' +
+      '<span class="yc-date">' + c.day + '</span>' + name + extra + mark + '</span>';
+  }
+
+  /** 全年缩略月：整块是一个「月份按钮」，点它切换下方当月大月历 */
+  function miniMonthHTML(m) {
+    var key = m.year + '-' + pad2(m.month);
+    return '<section class="ym" data-act="pick-month" data-month="' + key +
+      '" data-sel="' + (key === currentMonth ? '1' : '0') +
+      '" role="button" tabindex="0" title="查看' + esc(m.year + '年' + m.month + '月') + '月历">' +
+      '<span class="ym-watermark" aria-hidden="true">' + pad2(m.month) + '</span>' +
+      '<div class="ym-w">' + WEEK_CN.map(function (d) { return '<span>' + d + '</span>'; }).join('') + '</div>' +
+      '<div class="ym-g">' + m.cells.map(function (c) { return cellHTML(c, false); }).join('') + '</div></section>';
+  }
+
+  /**
+   * 下方大月历的格子：扁平表格风格，日期左上、节日小药丸、忙闲小圆点；
+   * 不属于本月的补位日期照样显示数字，只做灰度处理（不可点）。
+   */
+  function monthCellHTML(c, idx) {
+    if (c.blank) {
+      return '<span class="mc out" aria-hidden="true">' +
+        '<span class="mc-d">' + (c.outDay != null ? c.outDay : '') + '</span></span>';
+    }
+    var tags = '';
+    if (c.holiday) tags += '<span class="mc-tag hol">' + esc(c.holiday) + '</span>';
+    else if (c.festival) tags += '<span class="mc-tag fest">' + esc(c.festival) + '</span>';
+    else if (c.kind === 'makeup') tags += '<span class="mc-tag mk">调休</span>';
+    var dots = '';
+    if (c.hasBooking) dots += '<i class="mc-dot book" aria-hidden="true"></i>';
+    if (c.hasPhoto) dots += '<i class="mc-dot photo" aria-hidden="true"></i>';
+    var col = idx % 7;
+    return '<span class="mc' + (col === 5 ? ' sat' : col === 6 ? ' sun' : '') +
+      ' k-' + esc(c.kind) + (c.holiday ? ' h-hol' : '') + (c.festival ? ' h-fest' : '') +
+      (c.date === dailySelectedDate ? ' sel' : '') + '"' +
+      ' data-act="cal-day" data-date="' + esc(c.date) + '" role="button" tabindex="0"' +
+      ' title="' + esc(c.tip) + '">' +
+      '<span class="mc-top"><span class="mc-d">' + c.day + '</span>' +
+      (tags ? '<span class="mc-tags">' + tags + '</span>' : '') + '</span>' +
+      (dots ? '<span class="mc-dots">' + dots + '</span>' : '') +
+      '</span>';
+  }
+
+  /** 全年：12 个缩略月份按钮平铺（默认一行 12 个） */
+  function yearGridHTML(y) {
+    return '<div class="year-grid">' + (y ? y.months.map(miniMonthHTML).join('') : '') + '</div>';
+  }
+
+  /** 当月大月历：星期头 + 7 列日期格，节日名与日期同行；翻月可跨年 */
+  function monthDetailHTML() {
+    if (!currentMonth) return '';
+    var y = parseInt(currentMonth.slice(0, 4), 10);
+    var mo = parseInt(currentMonth.slice(5, 7), 10);
+    var yi = YEARS.indexOf(y);
+    var prev = mo > 1 ? y + '-' + pad2(mo - 1)
+      : (yi > 0 ? YEARS[yi - 1] + '-12' : '');
+    var next = mo < 12 ? y + '-' + pad2(mo + 1)
+      : (yi >= 0 && yi < YEARS.length - 1 ? YEARS[yi + 1] + '-01' : '');
+    var yd = YEARVIEW.byYear[y];
+    if (!yd || !yd.months[mo - 1]) return '';
+    var m = yd.months[mo - 1];
+
+    function arrow(act, key, label) {
+      return '<button class="md-arrow" data-act="' + act + '" data-month="' + key +
+        '" role="button" aria-label="' + label + '" title="' + label + '"' +
+        (key ? '' : ' disabled') + '>' + (act === 'month-prev' ? '‹' : '›') + '</button>';
+    }
+    return '<section class="month-detail" id="monthDetail">' +
+      '<div class="md-head">' + arrow('month-prev', prev, '上个月') +
+      '<div class="md-title"><b>' + esc(y + '年' + mo + '月') + '</b></div>' +
+      arrow('month-next', next, '下个月') + '</div>' +
+      '<div class="md-w">' + WEEK_CN.map(function (d) { return '<span>' + d + '</span>'; }).join('') + '</div>' +
+      '<div class="md-g">' + m.cells.map(monthCellHTML).join('') + '</div>' +
+      '</section>';
+  }
+
+  /** 某日活动明细（复用约单渲染），只有有活动的日期才出列表 */
+  function dayHTML(d) {
+    var flags = [];
+    if (d.holiday) flags.push('<span class="day-flag holiday">' + esc(d.holiday) + '</span>');
+    if (d.festival) flags.push('<span class="day-flag festival">' + esc(d.festival) + '</span>');
+    if (d.kind === 'makeup') flags.push('<span class="day-flag makeup">调休上班</span>');
+    else if (d.kind === 'weekend') flags.push('<span class="day-flag weekend">周末</span>');
+    (d.exhibitions || []).forEach(function (ex) {
+      flags.push('<span class="day-flag photo">' + esc(ex.name) + ' · 场照</span>');
+    });
+    var body = (d.bookings || []).length
+      ? d.bookings.map(bookingHTML).join('')
+      : '<div class="bk-empty">当日场照 · 无日常约单</div>';
+    return '<article class="daily-day kind-' + esc(d.kind) + '" data-date="' + esc(d.date) + '">' +
+      '<div class="dd-head"><div class="dd-date"><b>' + esc(d.label) + '</b>' +
+      '<small>' + esc(d.weekday) + ' · ' + esc(KIND_CN[d.kind] || d.kind) + '</small></div>' +
+      '<div class="dd-flags">' + flags.join('') + '</div></div>' +
+      '<div class="dd-body">' + body + '</div></article>';
+  }
+
+  /** 当前月份里「有活动」的日期，用于月历下方的明细 */
+  function activeDays(m) {
+    if (!m) return [];
+    var keys = {};
+    m.cells.forEach(function (c) { if (!c.blank) keys[c.date] = 1; });
+    return CAL.filter(function (d) { return keys[d.date]; });
+  }
+
+  function dailyBgHTML() {
+    var b = brand();
+    if (!b.dailyBg) return '';
+    var fx = b.dailyBgFx == null ? 62 : +b.dailyBgFx;
+    var fy = b.dailyBgFy == null ? 50 : +b.dailyBgFy;
+    var fz = b.dailyBgFz == null ? 2 : +b.dailyBgFz;
+    return '<div class="daily-bg" style="--fx:' + fx + '%;--fy:' + fy + '%;--fz:' + fz + '">' +
+      '<img class="dbg-blur" src="' + esc(b.dailyBg) + '" alt="" aria-hidden="true">' +
+      '<img class="dbg-photo" src="' + esc(b.dailyBg) + '" alt="" aria-hidden="true">' +
+      '<i class="dbg-scrim"></i></div>';
+  }
+
+  /**
+   * 只换下方当月月历 + 同步缩略条选中态，不重建整页。
+   * 点月份时用它，年历的 scrollLeft 完全不动，避免整条左右跳。
+   */
+  function refreshMonthOnly() {
+    var md = document.getElementById('monthDetail');
+    if (!md || !md.parentNode || typeof md.outerHTML !== 'string') return false;
+    var html = monthDetailHTML();
+    if (!html) return false;
+    md.outerHTML = html;
+    var slot = document.getElementById('dayDetailSlot');
+    if (slot) slot.innerHTML = '';
+    // 换了月份，右上角「回到今天」也要跟着出现 / 消失
+    var ynow = APP.querySelector ? APP.querySelector('.year-now') : null;
+    if (ynow) ynow.innerHTML = yearNowHTML(currentYear);
+    var strip = APP.querySelector ? APP.querySelector('.year-scroll') : null;
+    if (strip && strip.querySelectorAll) {
+      Array.prototype.forEach.call(strip.querySelectorAll('.ym'), function (ym) {
+        ym.setAttribute('data-sel', ym.getAttribute('data-month') === currentMonth ? '1' : '0');
+      });
+    }
+    // 同年翻月也要让上方缩略条跟上（翻到 1 月 / 12 月时尤其明显）
+    alignYearStrip(true);
+    return true;
+  }
+
+  var currentYear = null;        // 当前查看的年份（‹ › 翻页 / 路由 #/daily/<年> 指定）
+  var currentMonth = null;       // 下方当月大月历 YYYY-MM（点全年缩略月份按钮切换）
+  var dailySelectedDate = null;  // 当前选中并展开「当天场照排单」的日期
+
+  /** 当天有没有安排：有场照或有约单才算，空日期不展开面板 */
+  function dayHasPlans(date) {
+    var rec = null;
+    CAL.forEach(function (d) { if (d.date === date) rec = d; });
+    if (!rec) return false;
+    return !!((rec.sessions && rec.sessions.length) || (rec.bookings && rec.bookings.length));
+  }
+
+  /** 当日漫展卡片：头图 + 名称 + 时间地点 + 时段数，整块可点，跳到该漫展该日的场照页 */
+  function dayExCardHTML(s, date) {
+    var st = s.stats || {};
+    var statText = st.total
+      ? (st.booked ? st.booked + '/' + st.total + ' 个时段已约' : '共 ' + st.total + ' 个时段')
+      : '';
+    return '<a class="dd-ex" href="#/ex/' + encodeURIComponent(s.id) + '/' +
+      encodeURIComponent(date) + '">' +
+      (s.cover
+        ? '<img class="dd-ex-cover" src="' + esc(s.cover) + '" alt="">'
+        : '<span class="dd-ex-cover ph" aria-hidden="true">场照</span>') +
+      '<span class="dd-ex-main">' +
+      '<b>' + esc(s.name) + '</b>' +
+      '<span class="dd-ex-meta">' + esc(s.timeText || '') +
+      (s.location ? (s.timeText ? ' · ' : '') + esc(s.location) : '') + '</span>' +
+      (statText ? '<span class="dd-ex-stat">' + esc(statText) + '</span>' : '') +
+      '</span>' +
+      '<span class="dd-ex-go">查看场照 ›</span></a>';
+  }
+
+  /** 点日历格 / 横带后展开的当天排单：漫展卡片可跳转，约单沿用时段 slotHTML */
+  function dayDetailHTML(date) {
+    if (!date) return '';
+    var rec = null;
+    CAL.forEach(function (d) { if (d.date === date) rec = d; });
+    var sessions = rec && rec.sessions ? rec.sessions : [];
+    var bookings = rec && rec.bookings ? rec.bookings : [];
+    if (!sessions.length && !bookings.length) return '';   // 当天没有安排：不显示面板
+    var head = '<div class="day-detail-head"><div class="dd-date"><b>' +
+      esc(rec ? rec.label : date) + '</b><small>' + esc(rec ? rec.weekday : '') +
+      (sessions.length ? ' · 当天场照排单' : ' · 当天约单') + '</small></div>' +
+      '<button class="dd-close" data-act="day-close" aria-label="收起" title="收起">×</button></div>';
+    var body = '';
+    if (sessions.length) {
+      body += '<div class="dd-ex-list">' + sessions.map(function (s) {
+        return dayExCardHTML(s, date);
+      }).join('') + '</div>';
+    }
+    if (bookings.length) {
+      body += '<div class="dd-session"><div class="dd-session-head"><b>日常约单</b></div>' +
+        '<div class="dd-bookings">' + bookings.map(bookingHTML).join('') + '</div></div>';
+    }
+    return '<section class="day-detail" id="dayDetail" data-date="' + esc(date) + '">' +
+      head + '<div class="dd-body">' + body + '</div></section>';
+  }
+
+  function renderDaily(year, scrollMode, monthOverride, yearAutoScroll) {
+    if (YEARS.indexOf(year) >= 0 && year !== currentYear) {
+      currentYear = year;
+      currentMonth = null;          // 换年后重新默认到当月 / 一月
+      dailySelectedDate = null;
+    }
+    if (currentYear == null || YEARS.indexOf(currentYear) < 0) {
+      currentYear = YEARVIEW.defaultYear != null ? YEARVIEW.defaultYear : YEARS[0];
+      currentMonth = null;
+    }
+    if (monthOverride) currentMonth = monthOverride;
+    if (!currentMonth) {
+      var t0 = todayState();
+      currentMonth = (currentYear === t0.year) ? t0.key.slice(0, 7) : (currentYear + '-01');
+    }
+    var y = YEARVIEW.byYear[currentYear];
+    var inner = '';
+    if (!y) {
+      inner += '<div class="empty"><span class="big">◌</span>暂无日历数据，请在编辑端添加约单或场照。</div>';
+    } else {
+      inner += '<div class="year-wrap" id="yearWrap">' +
+        yearPagerHTML(currentYear) +
+        '<div class="year-scroll">' + yearGridHTML(y) + '</div></div>' +
+        monthDetailHTML() +
+        '<div class="day-detail-slot" id="dayDetailSlot">' + dayDetailHTML(dailySelectedDate) + '</div>';
+    }
+    APP.innerHTML = shell(inner, true, 'daily');
+    initYearScroll(yearAutoScroll !== false);
+    // top=回顶部；detail=滚到当月月历；stay=原地不动（点月份/翻月用，避免页面跳动）
+    if (scrollMode === 'detail') {
+      var md = document.getElementById('monthDetail');
+      if (md && md.scrollIntoView) md.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    } else if (scrollMode !== 'stay') {
+      window.scrollTo(0, 0);
+    }
   }
 
   /* ---------- 首页 ---------- */
@@ -108,7 +479,7 @@
     } else {
       inner += '<div class="grid">' + EXS.map(cardHTML).join('') + '</div>';
     }
-    APP.innerHTML = shell(inner);
+    APP.innerHTML = shell(inner, false, 'exhibition');
     window.scrollTo(0, 0);
   }
 
@@ -350,6 +721,101 @@
     } else if ('scrollLeft' in b) {
       b.scrollLeft += dir * w;
     }
+  }
+
+  /* ---------- 全年 12 月缩略条：按住拖动横向滚动，触摸交给原生惯性 ---------- */
+  var YSCROLL = { dragging: false, moved: false, x0: 0, left0: 0, pid: null, swallowClick: false };
+
+  /**
+   * 让上方缩略条滚动到当前选中月份。
+   * 已经完整露出的就一动不动（点相邻月份不会整条左右跳）；
+   * 完全看不到/被裁掉时才滚过去，跨年、翻到 1 月、12 月都能正确跟随。
+   */
+  function alignYearStrip(smooth) {
+    var ys = APP.querySelector ? APP.querySelector('.year-scroll') : null;
+    if (!ys || !ys.querySelector) return;
+    var sel = ys.querySelector('.ym[data-sel="1"]');
+    if (!sel) return;
+    var cw = ys.clientWidth || 0;
+    if (!cw) return;
+    var l, w;
+    if (sel.getBoundingClientRect && ys.getBoundingClientRect) {
+      var sr = sel.getBoundingClientRect();
+      var cr = ys.getBoundingClientRect();
+      l = sr.left - cr.left + (ys.scrollLeft || 0);
+      w = sr.width || sel.offsetWidth || 0;
+    } else {
+      l = sel.offsetLeft || 0;
+      w = sel.offsetWidth || 0;
+    }
+    var vl = ys.scrollLeft || 0;
+    var pad = 8;   // 卡片与容器左右边界之间至少留 8px，避免贴边被裁
+    // 已完整可见 → 保持原样，绝不横向抖动
+    if (l >= vl + pad && l + w <= vl + cw - pad) return;
+    // 只滚「刚好露出」的距离：左边被裁就贴左，右边被裁就贴右。
+    // 不做居中 —— 点 11 月时不会把 12 月一起拖进视野。
+    var want = l < vl + pad ? l - pad : l + w - cw + pad;
+    var max = (ys.scrollWidth || 0) - cw;
+    if (want < 0) want = 0;
+    if (max >= 0 && want > max) want = max;
+    if (Math.abs(want - vl) < 1) return;
+    if (typeof ys.scrollTo === 'function') {
+      if (smooth) {
+        try { ys.scrollTo({ left: want, behavior: 'smooth' }); return; } catch (err) { /* 退化到立即跳 */ }
+      }
+      try { ys.scrollTo({ left: want }); return; } catch (err) { /* 退化到直接赋值 */ }
+    }
+    ys.scrollLeft = want;
+  }
+
+  function initYearScroll(autoScroll) {
+    var ys = APP.querySelector ? APP.querySelector('.year-scroll') : null;
+    if (!ys || !ys.addEventListener) return;
+    // 防止上一次聚焦留下的容器内滚，让卡片顶部完整显示
+    ys.scrollTop = 0;
+    ys.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'touch' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      YSCROLL.dragging = true; YSCROLL.moved = false;
+      YSCROLL.x0 = e.clientX; YSCROLL.left0 = ys.scrollLeft || 0; YSCROLL.pid = e.pointerId;
+      // 这里绝不能 setPointerCapture：它会把 click 重定向到容器，月份按钮就点不到了
+    });
+    ys.addEventListener('pointermove', function (e) {
+      if (!YSCROLL.dragging) return;
+      var dx = e.clientX - YSCROLL.x0;
+      if (!YSCROLL.moved && Math.abs(dx) < 5) return;
+      if (!YSCROLL.moved) {
+        YSCROLL.moved = true;
+        ys.classList.add('dragging');
+        // 确认是拖动之后才接管指针：纯点击仍然落在月份卡片上
+        try { ys.setPointerCapture(YSCROLL.pid); } catch (err) { /* noop */ }
+      }
+      ys.scrollLeft = YSCROLL.left0 - dx;
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+    function endDrag() {
+      if (!YSCROLL.dragging) return;
+      YSCROLL.dragging = false;
+      ys.classList.remove('dragging');
+      if (YSCROLL.moved) YSCROLL.swallowClick = true;
+      try { ys.releasePointerCapture(YSCROLL.pid); } catch (err) { /* noop */ }
+      YSCROLL.pid = null;
+    }
+    ys.addEventListener('pointerup', endDrag);
+    ys.addEventListener('pointercancel', endDrag);
+    // 只吞掉拖动后的误触；纯点击放给 APP 的委托去处理 pick-month
+    ys.addEventListener('click', function (e) {
+      if (!YSCROLL.swallowClick) return;
+      YSCROLL.swallowClick = false;
+      e.stopPropagation();
+      if (e.preventDefault) e.preventDefault();
+    }, true);
+    // 点月份卡片会使其获得焦点，浏览器默认把容器内滚一点点，顶部就被裁掉；拉回顶部
+    ys.addEventListener('focusin', function () {
+      ys.scrollTop = 0;
+      if (typeof setTimeout === 'function') setTimeout(function () { ys.scrollTop = 0; }, 0);
+    });
+    // 整页重建后立刻对齐到选中月份（不带动画）；点月份/翻月的局部刷新走平滑对齐
+    if (autoScroll !== false) alignYearStrip(false);
   }
 
   /** 手动滑动：鼠标按住拖动（左右滑看更多天，上下拖滚动整页）/ Shift+滚轮；触摸交给浏览器原生惯性滚动 */
@@ -601,8 +1067,16 @@
   /* ---------- 路由 ---------- */
 
   function parseHash() {
-    var h = (location.hash || '').replace(/^#\/?/, '');
+    var raw = location.hash || '';
+    // 首次进入（无 hash）直接落在「选择模式」引导页
+    if (!raw) return { view: 'guide' };
+    var h = raw.replace(/^#\/?/, '');
     var parts = h.split('/').filter(Boolean);
+    if (parts[0] === 'guide') return { view: 'guide' };
+    if (parts[0] === 'daily') {
+      var yr = parts[1] != null ? parseInt(parts[1], 10) : NaN;
+      return { view: 'daily', year: isFinite(yr) ? yr : undefined };
+    }
     if (parts[0] !== 'ex' || !parts[1]) return { view: 'home' };
     var id = decodeURIComponent(parts[1]);
     var ex = EXS.filter(function (e) { return e.id === id; })[0];
@@ -621,9 +1095,12 @@
     var r = parseHash();
     if (r.view === 'detail') renderDetail(r.ex, r.i);
     else if (r.view === 'board') renderBoard(r.ex);
+    else if (r.view === 'guide') renderGuide();
+    else if (r.view === 'daily') renderDaily(r.year);
     else renderHome();
-    document.title = (r.view === 'home' ? '' : r.ex.name + ' · ') +
-      (brand().title || DATA.title || '玖音接单排单表');
+    var prefix = (r.view === 'detail' || r.view === 'board') ? r.ex.name + ' · '
+      : (r.view === 'daily' ? '日常约单 · ' : r.view === 'guide' ? '选择模式 · ' : '');
+    document.title = prefix + (brand().title || DATA.title || '玖音接单排单表');
   }
 
   function go(hash) {
@@ -637,7 +1114,87 @@
     var el = e.target.closest('[data-act]');
     if (!el) return;
     var act = el.getAttribute('data-act');
+    if (act === 'mode') {
+      var m = el.getAttribute('data-mode');
+      if (m === 'daily') go('#/daily');
+      else go('#/');
+      return;
+    }
     if (act === 'home') { go('#/'); return; }
+    if (act === 'year-today') {
+      // 回到今天：跳回今天的年份与月份，并默认选中今天展开当天安排
+      var t = todayState();
+      if (YEARS.indexOf(t.year) < 0) return;
+      currentYear = t.year;              // 先对齐年份，避免 renderDaily 把月份/选中日重置
+      currentMonth = t.key.slice(0, 7);
+      dailySelectedDate = t.key;
+      go('#/daily/' + t.year);
+      return;
+    }
+    if (act === 'year-prev' || act === 'year-next') {
+      // 翻年：整页换成对应年份的 12 个月，并收起已选日期
+      var yi = YEARS.indexOf(currentYear);
+      if (yi < 0) yi = YEARS.length - 1;
+      var yj = yi + (act === 'year-next' ? 1 : -1);
+      if (yj < 0 || yj >= YEARS.length) return;
+      currentMonth = null;
+      dailySelectedDate = null;
+      go('#/daily/' + YEARS[yj]);
+      return;
+    }
+    if (act === 'pick-month' || act === 'month-prev' || act === 'month-next') {
+      // 点全年缩略月份按钮 / 大月历翻月：切换下方当月月历，可跨年；上方年份同步跟随
+      var mk = el.getAttribute('data-month');
+      if (!mk || currentMonth === mk) return;
+      var mkYear = parseInt(mk.slice(0, 4), 10);
+      if (YEARS.indexOf(mkYear) < 0) return;
+      currentMonth = mk;
+      dailySelectedDate = null;
+      var sameYear = mkYear === currentYear;
+      if (!sameYear) {
+        currentYear = mkYear;
+        // 同步路由年份，刷新仍停在对应年；renderDaily 会保留 currentMonth
+        if (location.hash !== '#/daily/' + mkYear) location.hash = '#/daily/' + mkYear;
+      }
+      // 同年切月只换下方月历，上方缩略条保持原位；跨年才整页重建
+      if (sameYear && refreshMonthOnly()) return;
+      renderDaily(mkYear, 'stay', mk, act !== 'pick-month');
+      return;
+    }
+    if (act === 'cal-day') {
+      // 点当月月历格：选中该日并在下方展开当天场照排单（再点同一天收起）
+      var d = el.getAttribute('data-date');
+      if (!d) return;
+      var md = document.getElementById('monthDetail');
+      var clearSel = function () {
+        if (md && md.querySelectorAll) {
+          Array.prototype.forEach.call(md.querySelectorAll('.mc.sel'), function (c) { c.classList.remove('sel'); });
+        }
+      };
+      // 当天没有安排：收起面板，不显示空壳
+      if (!dayHasPlans(d)) {
+        dailySelectedDate = null;
+        var empty = document.getElementById('dayDetailSlot');
+        if (empty) empty.innerHTML = '';
+        clearSel();
+        return;
+      }
+      dailySelectedDate = (dailySelectedDate === d) ? null : d;
+      var slot = document.getElementById('dayDetailSlot');
+      if (slot) slot.innerHTML = dayDetailHTML(dailySelectedDate);
+      clearSel();
+      if (dailySelectedDate && el.classList && el.classList.toggle) el.classList.toggle('sel', true);
+      if (dailySelectedDate && slot && slot.scrollIntoView) {
+        slot.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+      return;
+    }
+    if (act === 'day-close') {
+      dailySelectedDate = null;
+      var slot2 = document.getElementById('dayDetailSlot');
+      if (slot2) slot2.innerHTML = '';
+      return;
+    }
     // 首页点卡片：按工程设置决定落在「单日查看」还是「全部平铺」
     if (act === 'open') {
       var openId = el.getAttribute('data-id');
