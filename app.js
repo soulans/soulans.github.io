@@ -875,8 +875,53 @@
       stickyTick();
     }
 
-    // 卡片两行排版：tag 顺序不变，先尽量填满第二行，放不下的前缀留在第一行
+    // 日期少时把列宽撑满（1 天独占整行、2 天各占一半），再排卡片两行文字
+    initBoardFit();
     initSlotRows();
+  }
+
+  /* ---------- 日期少时列宽自适应撑满 ---------- */
+  var BOARDFIT = { bound: false, t: null };
+
+  /**
+   * 天数少时按可用宽度均分：1 天独占整行、2 天各占一半、3 天各占三分之一；
+   * 多到放不下（均分后比基准列宽还窄）就退回固定列宽横滑，保持原来的多日看板。
+   * 只写共同祖先 .wrap 上的 --col-w —— 看板 / 悬浮表头 / 标题条 / 导航条
+   * 共用同一个值，因此逐列仍严格对齐，不会一处宽一处窄。
+   * 手机端列宽本身是 calc(100vw - 46px)（已经贴屏），不参与均分。
+   */
+  function fitBoardColumns() {
+    if (!APP.querySelector || !window.getComputedStyle || !document.documentElement) return;
+    var b = APP.querySelector('.board');
+    var main = APP.querySelector('.wrap');
+    var grid = b && b.querySelector ? b.querySelector('.board-grid') : null;
+    var cols = grid && grid.querySelectorAll ? grid.querySelectorAll('.board-col') : null;
+    var days = cols ? cols.length : 0;
+    if (!main || !main.style || !main.style.setProperty || !grid || !b || !days) return;
+    var cs = window.getComputedStyle(b);
+    var gcs = window.getComputedStyle(grid);
+    var gap = parseFloat(gcs.columnGap) || 14;
+    var pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    var avail = (b.clientWidth || 0) - pad;
+    var base = parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue('--col-w'));
+    if (avail <= 0 || !isFinite(base)) return;
+    var fit = (avail - (days - 1) * gap) / days;
+    if (fit <= base) { main.style.removeProperty('--col-w'); return; }
+    main.style.setProperty('--col-w', Math.floor(fit) + 'px');
+  }
+
+  /** 首帧立即量一次；窗口变化后重算列宽并重排卡片两行文字（只绑定一次） */
+  function initBoardFit() {
+    fitBoardColumns();
+    if (BOARDFIT.bound) return;
+    BOARDFIT.bound = true;
+    window.addEventListener('resize', function () {
+      if (BOARDFIT.t) clearTimeout(BOARDFIT.t);
+      BOARDFIT.t = setTimeout(function () {
+        fitBoardColumns();
+        layoutSlotRows();
+      }, 120);
+    });
   }
 
   /* ---------- 平铺卡两行排版 ---------- */
