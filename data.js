@@ -3,7 +3,7 @@ window.JIUYIN_DATA = {
   "title": "玖音接单排单表",
   "appName": "玖音接单排单表",
   "schema": "jiuyin-schedule/1",
-  "generatedAt": "2026-12-28T12:53:17.595Z",
+  "generatedAt": "2026-12-31T18:50:31.400Z",
   "defaultView": "board",
   "mode": "exhibition",
   "calendar": [
